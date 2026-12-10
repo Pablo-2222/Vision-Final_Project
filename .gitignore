@@ -1,0 +1,42 @@
+# Dataset VisDrone (ignora imágenes y etiquetas, manteniendo visdrone.yaml)
+VisDrone_Dataset/*
+!VisDrone_Dataset/visdrone.yaml
+VisDrone2019-DET-*/
+train/
+val/
+test/
+datasets/
+**/images/
+**/labels/
+*.cache
+
+# Imágenes del dataset (por si se colocan en otra ruta)
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.webp
+*.tif
+*.tiff
+
+# Python / Entornos virtuales
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Modelos, pesos y salidas de entrenamiento (YOLO / PyTorch)
+*.pt
+*.pth
+*.onnx
+*.engine
+runs/
+wandb/
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
