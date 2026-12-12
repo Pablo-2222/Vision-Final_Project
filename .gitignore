@@ -40,3 +40,6 @@ wandb/
 Thumbs.db
 .vscode/
 .idea/
+
+.zip
+data/ready.zip
