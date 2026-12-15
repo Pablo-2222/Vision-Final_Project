@@ -9,10 +9,10 @@ batch: 32
 imgsz: 640
 save: true
 save_period: -1
-cache: disk
+cache: false
 device: ""
 workers: 8
-project: /content/drive/MyDrive/AAA Vision Final/baseline_runs
+project: /content/drive/MyDrive/AAA Vision Final/03_Baseline/baseline_runs
 name: yolo11n_640_baseline
 exist_ok: true
 pretrained: true
@@ -41,7 +41,7 @@ split: val
 save_json: false
 conf: null
 iou: null
-max_det: null
+max_det: 1000
 quantize: null
 dnn: false
 plots: true
@@ -113,4 +113,4 @@ auto_augment: ""
 erasing: 0.0
 cfg: null
 tracker: ultralytics-tracker.yaml
-save_dir: /content/drive/MyDrive/AAA Vision Final/baseline_runs/yolo11n_640_baseline
+save_dir: /content/drive/MyDrive/AAA Vision Final/03_Baseline/baseline_runs/yolo11n_640_baseline

@@ -71,37 +71,37 @@ All modeling decisions are evaluated against the baseline on `data/ready/val` (r
 ## 4. Roadmap & Project Status
 - [x] **Step 1 — EDA:** Resolution, object density, class imbalance, and bounding-box scale analysis in [01_EDA/eda.ipynb](01_EDA/eda.ipynb).
 - [x] **Step 2 — Sequence-Grouped Split (`data/ready/`):** [02_Data_Preparation/prepare_dataset.py](02_Data_Preparation/prepare_dataset.py) pools all 7,019 labeled images and splits by sequence ID (`<seq_id>_...`) into `train` (**4,913** images, **70.0%**), `val` (**1,053** images, **15.0%**), and `test` (**1,053** images, **15.0%**) with **0 sequence overlap**, generating `data/ready/visdrone.yaml`.
-- [x] **Step 3 — Baseline (`03_Baseline/`):** Fine-tuned `YOLO11n` at `640×640` with standard preprocessing (`[0, 1]` normalization and resize) on `data/ready/train` (early stopped at epoch 24, best checkpoint at epoch 14) and evaluated on `data/ready/val`.
+- [x] **Step 3 — Baseline (`03_Baseline/`):** Fine-tuned `YOLO11n` at `640×640` with standard preprocessing (`[0, 1]` normalization and resize, `max_det=1000`) on `data/ready/train` (early stopped at epoch 19, best checkpoint at epoch 9) and evaluated on `data/ready/val` ([03_Baseline.ipynb](03_Baseline/03_Baseline.ipynb)).
 
 ### Baseline Results (`YOLO11n @ 640×640`, `data/ready/val`)
 
 | Metric | Value |
 | :--- | :---: |
-| **`mAP@0.5:0.95`** | **0.1024** |
-| **`mAP@0.5`** | **0.1880** |
-| **`Precision`** | **0.3303** |
-| **`Recall`** | **0.2322** |
-| **`macro_AP50`** | **0.1880** |
+| **`mAP@0.5:0.95`** | **0.1057** |
+| **`mAP@0.5`** | **0.1944** |
+| **`Precision`** | **0.3134** |
+| **`Recall`** | **0.2357** |
+| **`macro_AP50`** | **0.1944** |
 
 <details>
 <summary>Per-class AP breakdown on <code>data/ready/val</code></summary>
 
 | Class | `AP@0.5` | `AP@0.5:0.95` |
 | :--- | :---: | :---: |
-| `car` | 0.5225 | 0.3155 |
-| `bus` | 0.2573 | 0.1682 |
-| `pedestrian` | 0.2490 | 0.1019 |
-| `van` | 0.2192 | 0.1399 |
-| `truck` | 0.1867 | 0.1119 |
-| `motor` | 0.1514 | 0.0551 |
-| `tricycle` | 0.0963 | 0.0467 |
-| `people` | 0.0917 | 0.0284 |
-| `awning-tricycle` | 0.0734 | 0.0456 |
-| `bicycle` | 0.0321 | 0.0110 |
+| `car` | 0.5270 | 0.3191 |
+| `bus` | 0.2643 | 0.1719 |
+| `van` | 0.2399 | 0.1522 |
+| `pedestrian` | 0.2329 | 0.0928 |
+| `truck` | 0.2040 | 0.1205 |
+| `motor` | 0.1596 | 0.0594 |
+| `people` | 0.0994 | 0.0326 |
+| `tricycle` | 0.0950 | 0.0479 |
+| `awning-tricycle` | 0.0770 | 0.0428 |
+| `bicycle` | 0.0447 | 0.0182 |
 
 </details>
 
 **Key Baseline Diagnostics:**
-1. **Severe missed detections on tiny objects (low Recall = `0.2322`):** In the normalized confusion matrix, **61%** of `people`, **60%** of `bicycle`, **55%** of `pedestrian`, and **48%** of `motor` are missed as `background` at `640×640`.
-2. **Early overfitting:** Training stopped at epoch 24 (best epoch 14) as `val/cls_loss` and `val/dfl_loss` started rising while training losses kept dropping.
-3. **Fine-grained class confusion:** `van` → `car` (37%), `truck` → `car` (23%), `bus` → `truck` (23%), and `people` → `pedestrian` (22%).
+1. **Severe missed detections on tiny objects (low Recall = `0.2357`):** In the normalized confusion matrix, **56%** of `people`, **51%** of `pedestrian`, **49%** of `bicycle`, and **40%** of `motor` are missed as `background` at `640×640`.
+2. **Early overfitting:** Training stopped at epoch 19 (best epoch 9) as validation losses plateaued and started rising while training losses kept dropping.
+3. **Fine-grained class confusion:** `van` → `car` (46%), `truck` → `car` (30%), `bus` → `car` (26%) / `truck` (19%), and `people` → `pedestrian` (23%).
