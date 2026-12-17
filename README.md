@@ -105,3 +105,36 @@ All modeling decisions are evaluated against the baseline on `data/ready/val` (r
 1. **Severe missed detections on tiny objects (low Recall = `0.2357`):** In the normalized confusion matrix, **56%** of `people`, **51%** of `pedestrian`, **49%** of `bicycle`, and **40%** of `motor` are missed as `background` at `640×640`.
 2. **Early overfitting:** Training stopped at epoch 19 (best epoch 9) as validation losses plateaued and started rising while training losses kept dropping.
 3. **Fine-grained class confusion:** `van` → `car` (46%), `truck` → `car` (30%), `bus` → `car` (26%) / `truck` (19%), and `people` → `pedestrian` (23%).
+
+
+- [x] **Step 4 — Experiment 1 (`04_Exp1_1280/`):** Kept `YOLO11n` and identical preprocessing, changing only input resolution from `640×640` to `1280×1280` (early stopped at epoch 18, best checkpoint at epoch 8) ([04_Exp1_1280.ipynb](04_Exp1_1280/04_Exp1_1280.ipynb)).
+
+### Experiment 1 Comparison (`YOLO11n @ 1280×1280` vs Baseline `640×640`, `data/ready/val`)
+
+| Metric | Baseline (`640`) | Exp 1 (`1280`) | Delta |
+| :--- | :---: | :---: | :---: |
+| **`mAP@0.5:0.95`** | 0.1057 | **0.1984** | **+0.0927** (+87.7%) |
+| **`mAP@0.5`** | 0.1944 | **0.3404** | **+0.1460** (+75.1%) |
+| **`Precision`** | 0.3134 | **0.4459** | **+0.1325** |
+| **`Recall`** | 0.2357 | **0.3604** | **+0.1247** |
+| **`macro_AP50`** | 0.1944 | **0.3404** | **+0.1460** |
+
+**Key Exp 1 Takeaways:**
+1. **Tiny-object detection nearly doubled–quadrupled:** `pedestrian` `AP@0.5` rose `0.2329 → 0.4563`, `people` `0.0994 → 0.2385`, `motor` `0.1596 → 0.3445`, and `bicycle` `0.0447 → 0.1734`. Missed-as-background rates dropped by roughly half across all small classes.
+2. **Remaining bottlenecks:** Validation losses still plateau early around epoch 8 (overfitting), and fine-grained class confusion persists (`van` → `car` 42%, `tricycle` → `motor` 24%, `people` → `pedestrian` 24%, `bus` → `truck` 21%).
+
+- [x] **Step 5 — Experiment 2 (`05_Exp2_Models/`):** Compared four distinct detector families at `1280×1280` (`YOLO11m`, `RT-DETR-L`, `FCOS ResNet50-FPN`, and `Faster R-CNN MobileNetV3-FPN`) alongside `YOLO11n @ 1280` ([05_Exp2_Models.ipynb](05_Exp2_Models/05_Exp2_Models.ipynb)).
+
+### Experiment 2 Comparison (`1280×1280`, `data/ready/val`)
+
+| Model | Family | `mAP@0.5:0.95` | `mAP@0.5` | `Recall` | Params (M) | FPS |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`RT-DETR-L`** | Transformer (DETR) | **0.3058** | **0.4937** | **0.5062** | 32.83 | 61.08 |
+| `YOLO11m` | One-stage CNN | 0.2681 | 0.4431 | 0.4491 | 20.06 | **149.35** |
+| `YOLO11n` *(Exp 1)* | One-stage CNN | 0.1984 | 0.3404 | 0.3604 | — | — |
+| `FCOS (ResNet50-FPN)` | Anchor-free CNN | 0.1835 | 0.3176 | 0.3692 | 32.09 | 15.70 |
+| `Faster R-CNN (MobileNetV3)` | Two-stage R-CNN | 0.0873 | 0.1814 | 0.1745 | 18.98 | 34.54 |
+
+**Key Exp 2 Takeaways:**
+1. **`RT-DETR-L` is the clear accuracy winner:** It outperforms `YOLO11m` across **every single class** (`mAP@0.5:0.95` **0.3058** vs 0.2681; `mAP@0.5` **0.4937** vs 0.4431; `Recall` **0.5062** vs 0.4491) while still running at **61.08 FPS** without NMS.
+2. **Speed–accuracy trade-off:** `YOLO11m` is 2.4× faster (**149.35 FPS**) with smaller parameter count (20.06M), making it a strong lightweight reference for deployment/optimization later.

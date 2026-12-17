@@ -1,0 +1,11 @@
+class_id,class_name,AP50,AP50_95
+0,pedestrian,0.6129,0.3206
+1,people,0.377,0.162
+2,bicycle,0.3762,0.1951
+3,car,0.822,0.5659
+4,van,0.5667,0.4046
+5,truck,0.5328,0.3611
+6,tricycle,0.3163,0.1862
+7,awning-tricycle,0.2073,0.1407
+8,bus,0.6245,0.4744
+9,motor,0.5014,0.2473
