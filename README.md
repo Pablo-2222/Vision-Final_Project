@@ -138,3 +138,35 @@ All modeling decisions are evaluated against the baseline on `data/ready/val` (r
 **Key Exp 2 Takeaways:**
 1. **`RT-DETR-L` is the clear accuracy winner:** It outperforms `YOLO11m` across **every single class** (`mAP@0.5:0.95` **0.3058** vs 0.2681; `mAP@0.5` **0.4937** vs 0.4431; `Recall` **0.5062** vs 0.4491) while still running at **61.08 FPS** without NMS.
 2. **Speed–accuracy trade-off:** `YOLO11m` is 2.4× faster (**149.35 FPS**) with smaller parameter count (20.06M), making it a strong lightweight reference for deployment/optimization later.
+
+- [x] **Step 6 — Experiment 3 (`06_Exp3_Augmentation/`):** Added domain-preserving Data Augmentation (`fliplr=0.5`, `scale=0.3`, `translate=0.1`, `hsv_h=0.015`, `hsv_s=0.4`, `hsv_v=0.4`, `mosaic=0.5`, `close_mosaic=10`, without `flipud`/`mixup`/`erasing`) to `RT-DETR-L @ 1280×1280` (early stopped at epoch 17, best checkpoint at epoch 9) ([06_Exp3_Augmentation.ipynb](06_Exp3_Augmentation/06_Exp3_Augmentation.ipynb)).
+
+### Experiment 3 Comparison (`RT-DETR-L @ 1280`: No Aug vs Domain-Preserving Aug, `data/ready/val`)
+
+| Metric | Exp 2 (No Aug) | Exp 3 (With Aug) | Delta |
+| :--- | :---: | :---: | :---: |
+| **`mAP@0.5:0.95`** | 0.3058 | **0.3282** | **+0.0224** (+7.3%) |
+| **`mAP@0.5`** | 0.4937 | **0.5266** | **+0.0329** (+6.7%) |
+| **`Precision`** | — | **0.5957** | — |
+| **`Recall`** | 0.5062 | **0.5225** | **+0.0163** |
+
+**Key Exp 3 Takeaways:**
+1. **Overfitting dramatically reduced:** `Giou Loss` and `L1 Loss` train/val curves now nearly overlap through epoch 17, pushing the best checkpoint from epoch 6 to epoch 9.
+2. **All 10 classes improved:** Notably `tricycle` (`0.3163 → 0.3687`, +0.0524), `motor` (`0.5014 → 0.5483`, +0.0469), `van` (`0.5667 → 0.6106`, +0.0439), `bus` (`0.6245 → 0.6656`, +0.0411), and `awning-tricycle` (`0.2073 → 0.2482`, +0.0409).
+3. **Remaining gap:** `awning-tricycle` (`0.2482`), `tricycle` (`0.3687`), `bicycle` (`0.3865`), and `people` (`0.4032`) still trail majority classes (`car` `0.8367`), pointing directly to class-imbalance / small-object handling or optimization next.
+
+- [x] **Step 7 — Experiment 4 (`07_Exp4_Imbalance/`):** Applied controlled image-level oversampling on `train` only (`awning-tricycle` 3×, `tricycle`/`bicycle` 2×; `4,913 → 8,710` images) with the same `RT-DETR-L @ 1280×1280` + augmentation setup (early stopped at epoch 23, best checkpoint at epoch 15) ([07_Exp4_Imbalance.ipynb](07_Exp4_Imbalance/07_Exp4_Imbalance.ipynb)).
+
+### Experiment 4 Comparison (`RT-DETR-L @ 1280 + Aug`: Original vs Oversampled `train`, `data/ready/val`)
+
+| Metric | Exp 3 (Aug) | Exp 4 (Aug + Oversampling) | Delta |
+| :--- | :---: | :---: | :---: |
+| **`mAP@0.5:0.95`** | 0.3282 | **0.3320** | **+0.0038** |
+| **`mAP@0.5`** | 0.5266 | **0.5348** | **+0.0082** |
+| **`Precision`** | 0.5957 | **0.6032** | **+0.0075** |
+| **`Recall`** | 0.5225 | **0.5346** | **+0.0121** |
+| **`macro_AP50`** | 0.5266 | **0.5348** | **+0.0082** |
+
+**Key Exp 4 Takeaways:**
+1. **New best overall score:** Reached **`mAP@0.5:0.95 = 0.3320`**, **`mAP@0.5 = 0.5348`**, and **`Recall = 0.5346`** (over **3.1×** the initial baseline `mAP@0.5:0.95` of `0.1057`).
+2. **Mixed effect on rare classes (key paper insight):** `tricycle` (`+0.0277`), `people` (`+0.0272`), `motor` (`+0.0266`), `bus` (`+0.0230`), and `pedestrian` (`+0.0196`) improved, while **`awning-tricycle` dropped (`0.2482 → 0.2224`, -0.0258)** and `van` dropped (`-0.0275`). As seen in `results_losses.png`, repeating the exact same rare-class images 3× drove `Train Cls Loss` down to `0.413` while `Val Cls Loss` climbed to `0.531` (memorization of those repeated frames).

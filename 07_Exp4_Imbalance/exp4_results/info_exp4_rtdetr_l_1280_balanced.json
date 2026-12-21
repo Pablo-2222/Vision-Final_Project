@@ -1,0 +1,75 @@
+{
+  "name": "exp4_rtdetr_l_1280_balanced",
+  "mAP50_95": 0.332,
+  "mAP50": 0.5348,
+  "precision": 0.6032,
+  "recall": 0.5346,
+  "macro_AP50": 0.5348,
+  "per_class": [
+    {
+      "class_id": 0,
+      "class_name": "pedestrian",
+      "AP50": 0.6477,
+      "AP50_95": 0.3378
+    },
+    {
+      "class_id": 1,
+      "class_name": "people",
+      "AP50": 0.4304,
+      "AP50_95": 0.1844
+    },
+    {
+      "class_id": 2,
+      "class_name": "bicycle",
+      "AP50": 0.3864,
+      "AP50_95": 0.201
+    },
+    {
+      "class_id": 3,
+      "class_name": "car",
+      "AP50": 0.8349,
+      "AP50_95": 0.5788
+    },
+    {
+      "class_id": 4,
+      "class_name": "van",
+      "AP50": 0.5831,
+      "AP50_95": 0.4193
+    },
+    {
+      "class_id": 5,
+      "class_name": "truck",
+      "AP50": 0.5834,
+      "AP50_95": 0.3957
+    },
+    {
+      "class_id": 6,
+      "class_name": "tricycle",
+      "AP50": 0.3964,
+      "AP50_95": 0.2352
+    },
+    {
+      "class_id": 7,
+      "class_name": "awning-tricycle",
+      "AP50": 0.2224,
+      "AP50_95": 0.1438
+    },
+    {
+      "class_id": 8,
+      "class_name": "bus",
+      "AP50": 0.6886,
+      "AP50_95": 0.5315
+    },
+    {
+      "class_id": 9,
+      "class_name": "motor",
+      "AP50": 0.5749,
+      "AP50_95": 0.2928
+    }
+  ],
+  "split": "val",
+  "imgsz": 1280,
+  "model": "rtdetr-l.pt",
+  "params_M": 32.83,
+  "fps": 65.62
+}
