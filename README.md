@@ -170,3 +170,20 @@ All modeling decisions are evaluated against the baseline on `data/ready/val` (r
 **Key Exp 4 Takeaways:**
 1. **New best overall score:** Reached **`mAP@0.5:0.95 = 0.3320`**, **`mAP@0.5 = 0.5348`**, and **`Recall = 0.5346`** (over **3.1×** the initial baseline `mAP@0.5:0.95` of `0.1057`).
 2. **Mixed effect on rare classes (key paper insight):** `tricycle` (`+0.0277`), `people` (`+0.0272`), `motor` (`+0.0266`), `bus` (`+0.0230`), and `pedestrian` (`+0.0196`) improved, while **`awning-tricycle` dropped (`0.2482 → 0.2224`, -0.0258)** and `van` dropped (`-0.0275`). As seen in `results_losses.png`, repeating the exact same rare-class images 3× drove `Train Cls Loss` down to `0.413` while `Val Cls Loss` climbed to `0.531` (memorization of those repeated frames).
+
+- [x] **Step 8 — Experiment 5 (`08_Exp5_MergePerson/`):** Merged `pedestrian` + `people` → `person` (9 classes total) on the clean Exp 3 base (`RT-DETR-L @ 1280×1280 + Aug`, no oversampling; early stopped at epoch 28, best checkpoint at epoch 20) ([08_Exp5_MergePerson.ipynb](08_Exp5_MergePerson/08_Exp5_MergePerson.ipynb)).
+
+### Experiment 5 Results (`RT-DETR-L @ 1280 + Aug`, 9 classes vs Exp 3 10 classes, `data/ready/val`)
+
+| Metric | Exp 3 (10 classes) | Exp 5 (9 classes) | Delta |
+| :--- | :---: | :---: | :---: |
+| **`mAP@0.5:0.95`** | 0.3282 | **0.3534** | **+0.0252** |
+| **`mAP@0.5`** | 0.5266 | **0.5584** | **+0.0318** |
+| **`Precision`** | 0.5957 | **0.6245** | **+0.0288** |
+| **`Recall`** | 0.5225 | **0.5440** | **+0.0215** |
+| **`macro_AP50`** | 0.5266 | **0.5585** | **+0.0319** |
+
+**Key Exp 5 Takeaways:**
+1. **`person` beats both original classes:** `person` achieved **`AP@0.5 = 0.6747`** (vs `pedestrian` `0.6281` and `people` `0.4032` in Exp 3).
+2. **Genuine gains even on unchanged classes:** Because removing the ambiguous `pedestrian` vs `people` label conflict allowed cleaner convergence up to epoch 20 (vs epoch 9 in Exp 3), unchanged classes also improved markedly: `truck` (**+0.0374**), `tricycle` (**+0.0374**), `bicycle` (**+0.0294**), and `motor` (**+0.0289**).
+3. *Taxonomy note:* Overall `mAP` spans 9 classes instead of 10, so per-class metrics on the 8 unchanged classes are reported alongside overall `mAP` for scientific fairness.
